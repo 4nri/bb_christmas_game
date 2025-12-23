@@ -6,6 +6,7 @@ const BASE_SPEED = 1450;
 const SPEED_STEP = 45;
 const SUCCESS_WINDOW = { min: -140, max: 220 };
 const SUCCESS_DELAY = 900;
+const MAX_LIVES = 3;
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -14,6 +15,8 @@ ctx.imageSmoothingEnabled = false;
 const scoreEl = document.getElementById("score");
 const bestEl = document.getElementById("best");
 const messageEl = document.getElementById("message");
+const comboEl = document.getElementById("combo");
+const livesEl = document.getElementById("lives");
 
 const assets = {
   background: "images/Background_1920x1288px.png",
@@ -30,6 +33,8 @@ const game = {
   score: 0,
   best: 0,
   round: 0,
+  combo: 0,
+  lives: MAX_LIVES,
   allowInput: false,
   tree: {
     x: 0,
@@ -82,7 +87,8 @@ function resolveAttempt(success) {
   game.allowInput = false;
 
   if (success) {
-    game.score += 1;
+    game.combo += 1;
+    game.score += game.combo;
     game.best = Math.max(game.best, game.score);
     game.hero.spriteKey = "heroStar";
     game.tree.spriteKey = "treeStar";
@@ -91,11 +97,18 @@ function resolveAttempt(success) {
     if (game.pendingReset) clearTimeout(game.pendingReset);
     game.pendingReset = setTimeout(resetRound, SUCCESS_DELAY);
   } else {
-    game.score = 0;
+    game.combo = 0;
+    game.lives = Math.max(0, game.lives - 1);
     game.hero.spriteKey = "heroIdle";
     game.tree.spriteKey = "tree";
-    setMessage("Мимо! Попробуй снова");
-    resetRound();
+    if (game.lives <= 0) {
+      setMessage("Игра окончена. Нажми Enter, чтобы начать заново");
+      game.phase = "gameover";
+      game.allowInput = false;
+    } else {
+      setMessage("Мимо! Попробуй снова");
+      resetRound();
+    }
   }
 
   updateScore();
@@ -147,13 +160,28 @@ function setMessage(text) {
 function updateScore() {
   scoreEl.textContent = game.score;
   bestEl.textContent = game.best;
+  comboEl.textContent = game.combo;
+  livesEl.textContent = game.lives;
 }
 
 function onKeyDown(e) {
   if (e.code === "Space") {
     e.preventDefault();
     handleInput();
+  } else if (e.code === "Enter" && game.phase === "gameover") {
+    e.preventDefault();
+    restartGame();
   }
+}
+
+function restartGame() {
+  game.score = 0;
+  game.combo = 0;
+  game.lives = MAX_LIVES;
+  game.round = 0;
+  setMessage("Нажми ПРОБЕЛ, чтобы поставить звезду");
+  resetRound();
+  updateScore();
 }
 
 async function init() {

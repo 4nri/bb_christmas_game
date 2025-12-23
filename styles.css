@@ -52,6 +52,8 @@ canvas#game {
 
 .hud__title { font-weight: 700; letter-spacing: 0.2px; }
 .hud__score { font-weight: 600; }
+.hud__combo { font-weight: 600; }
+.hud__lives { font-weight: 700; }
 .hud__message { margin-top: 6px; font-size: 18px; font-weight: 700; }
 .hud__help { margin-top: 4px; opacity: 0.9; }
 
