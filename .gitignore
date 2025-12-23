@@ -1,0 +1,26 @@
+# Ignore compiled output files
+*.log
+*.temp
+*.tmp
+*.class
+*.exe
+*.dll
+
+# Ignore build/dependency directories
+/build/
+/dist/
+/target/
+/node_modules/
+/.venv/
+.gradle/
+.idea/  # For IntelliJ/Android Studio IDE files
+/sources/
+
+# Ignore OS and Editor generated files
+.DS_Store      # macOS generated files
+Thumbs.db      # Windows generated files
+.vscode/       # For VS Code configuration files
+npm-debug.log* # NPM debug logs
+
+# Ignore environment files
+.env
