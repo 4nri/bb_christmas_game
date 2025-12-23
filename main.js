@@ -29,6 +29,7 @@ const assets = {
   heroStar: "images/DB_Hero_Star_End_1024x1142px.png",
   tree: "images/DB_Tree_Empty_1200x1142px.png",
   treeStar: "images/DB_Tree_with_Star_1200x1142px.png",
+  girl: "images/DB_Girl_Empty_1200x1142px.png",
 };
 
 const sprites = {};
@@ -40,6 +41,7 @@ const game = {
   round: 0,
   combo: 0,
   lives: MAX_LIVES,
+  roundType: "tree", // 'tree' or 'girl'
   successPending: false,
   allowInput: false,
   tree: {
@@ -72,7 +74,7 @@ function heroY(img) {
   return CANVAS_H - img.height;
 }
 
-function treeY(img) {
+function objectY(img) {
   return CANVAS_H - img.height;
 }
 
@@ -82,19 +84,50 @@ function resetRound() {
     game.pendingReset = null;
   }
   game.round += 1;
-  game.tree.spriteKey = "tree";
   game.hero.spriteKey = "heroIdle";
   game.tree.speed = BASE_SPEED + game.round * SPEED_STEP;
-  const startX = -sprites.tree.width - TREE_START_OFFSET;
-  game.tree.x = startX;
+
+  const isGirlRound = Math.random() < 0.33;
+  if (isGirlRound) {
+    game.roundType = "girl";
+    game.tree.spriteKey = "girl";
+    const startX = -sprites.girl.width - TREE_START_OFFSET;
+    game.tree.x = startX;
+    setMessage("НЕ ТРОГАЙ ДЕВУШКУ!");
+  } else {
+    game.roundType = "tree";
+    game.tree.spriteKey = "tree";
+    const startX = -sprites.tree.width - TREE_START_OFFSET;
+    game.tree.x = startX;
+    setMessage("Нажми ПРОБЕЛ рядом с героем");
+  }
+
   game.phase = "running";
   game.allowInput = true;
-  setMessage("Нажми ПРОБЕЛ рядом с героем");
 }
 
 function resolveAttempt(success) {
   game.phase = "resolving";
   game.allowInput = false;
+
+  if (game.roundType === "girl") {
+    if (success) {
+      // Punish for pressing on the girl
+      game.combo = 0;
+      game.lives = Math.max(0, game.lives - 1);
+      setMessage("Ой! Девушку трогать не нужно");
+      triggerMissFlash();
+      if (game.lives <= 0) {
+        setMessage("Игра окончена. Нажми Enter, чтобы начать заново");
+        game.phase = "gameover";
+        showOverlay();
+      } else {
+        resetRound();
+      }
+    }
+    updateScore();
+    return;
+  }
 
   if (success) {
     game.combo += 1;
@@ -139,6 +172,12 @@ function resolveAttempt(success) {
 function handleInput() {
   if (game.phase !== "running" || !game.allowInput) return;
   game.allowInput = false;
+
+  if (game.roundType === "girl") {
+    resolveAttempt(true);
+    return;
+  }
+
   const heroImg = sprites[game.hero.spriteKey];
   const heroAnchor = HERO_X + heroImg.width * 0.55;
   const treeImg = sprites[game.tree.spriteKey];
@@ -152,7 +191,9 @@ function update(dt) {
   if (game.phase !== "running") return;
   game.tree.x += game.tree.speed * dt;
   if (game.tree.x > CANVAS_W + TREE_START_OFFSET) {
-    if (!game.successPending) {
+    if (game.roundType === "girl") {
+      resetRound();
+    } else if (!game.successPending) {
       resolveAttempt(false);
     }
   }
@@ -162,7 +203,7 @@ function draw() {
   ctx.drawImage(sprites.background, 0, 0);
 
   const treeImg = sprites[game.tree.spriteKey];
-  ctx.drawImage(treeImg, Math.round(game.tree.x), treeY(treeImg));
+  ctx.drawImage(treeImg, Math.round(game.tree.x), objectY(treeImg));
 
   const heroImg = sprites[game.hero.spriteKey];
   ctx.drawImage(heroImg, Math.round(HERO_X), heroY(heroImg));
