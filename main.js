@@ -5,7 +5,8 @@ const TREE_START_OFFSET = 100; // extra off-screen start
 const BASE_SPEED = 1450;
 const SPEED_STEP = 45;
 const SUCCESS_WINDOW = { min: -140, max: 220 };
-const MAX_LIVES = 3;
+const MAX_LIVES = 10;
+const MIN_SUCCESS_DELAY_MS = 80;
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -39,6 +40,7 @@ const game = {
   round: 0,
   combo: 0,
   lives: MAX_LIVES,
+  successPending: false,
   allowInput: false,
   tree: {
     x: 0,
@@ -75,6 +77,10 @@ function treeY(img) {
 }
 
 function resetRound() {
+  if (game.pendingReset) {
+    clearTimeout(game.pendingReset);
+    game.pendingReset = null;
+  }
   game.round += 1;
   game.tree.spriteKey = "tree";
   game.hero.spriteKey = "heroIdle";
@@ -97,7 +103,19 @@ function resolveAttempt(success) {
     game.hero.spriteKey = "heroStar";
     game.tree.spriteKey = "treeStar";
     setMessage("Отлично! Звезда на ёлке ✨");
-    resetRound();
+    game.successPending = true;
+    game.phase = "running";
+    const remaining = CANVAS_W + TREE_START_OFFSET - game.tree.x;
+    const delay = Math.max(
+      MIN_SUCCESS_DELAY_MS,
+      (remaining / game.tree.speed) * 500 // half of the previous travel time (ms)
+    );
+    if (game.pendingReset) clearTimeout(game.pendingReset);
+    game.pendingReset = setTimeout(() => {
+      game.successPending = false;
+      resetRound();
+      updateScore();
+    }, delay);
   } else {
     game.combo = 0;
     game.lives = Math.max(0, game.lives - 1);
@@ -134,7 +152,9 @@ function update(dt) {
   if (game.phase !== "running") return;
   game.tree.x += game.tree.speed * dt;
   if (game.tree.x > CANVAS_W + TREE_START_OFFSET) {
-    resolveAttempt(false);
+    if (!game.successPending) {
+      resolveAttempt(false);
+    }
   }
 }
 
