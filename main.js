@@ -5,7 +5,6 @@ const TREE_START_OFFSET = 100; // extra off-screen start
 const BASE_SPEED = 1450;
 const SPEED_STEP = 45;
 const SUCCESS_WINDOW = { min: -140, max: 220 };
-const SUCCESS_DELAY = 900;
 const MAX_LIVES = 3;
 
 const canvas = document.getElementById("game");
@@ -17,6 +16,11 @@ const bestEl = document.getElementById("best");
 const messageEl = document.getElementById("message");
 const comboEl = document.getElementById("combo");
 const livesEl = document.getElementById("lives");
+const overlayEl = document.getElementById("overlay");
+const finalScoreEl = document.getElementById("finalScore");
+const finalBestEl = document.getElementById("finalBest");
+const restartBtn = document.getElementById("restartBtn");
+const flashEl = document.getElementById("flash");
 
 const assets = {
   background: "images/Background_1920x1288px.png",
@@ -29,7 +33,7 @@ const assets = {
 const sprites = {};
 
 const game = {
-  phase: "loading", // loading | running | resolving
+  phase: "loading", // loading | running | resolving | gameover
   score: 0,
   best: 0,
   round: 0,
@@ -93,9 +97,7 @@ function resolveAttempt(success) {
     game.hero.spriteKey = "heroStar";
     game.tree.spriteKey = "treeStar";
     setMessage("Отлично! Звезда на ёлке ✨");
-
-    if (game.pendingReset) clearTimeout(game.pendingReset);
-    game.pendingReset = setTimeout(resetRound, SUCCESS_DELAY);
+    resetRound();
   } else {
     game.combo = 0;
     game.lives = Math.max(0, game.lives - 1);
@@ -105,8 +107,10 @@ function resolveAttempt(success) {
       setMessage("Игра окончена. Нажми Enter, чтобы начать заново");
       game.phase = "gameover";
       game.allowInput = false;
+      showOverlay();
     } else {
       setMessage("Мимо! Попробуй снова");
+      triggerMissFlash();
       resetRound();
     }
   }
@@ -180,8 +184,24 @@ function restartGame() {
   game.lives = MAX_LIVES;
   game.round = 0;
   setMessage("Нажми ПРОБЕЛ, чтобы поставить звезду");
+  hideOverlay();
   resetRound();
   updateScore();
+}
+
+function showOverlay() {
+  finalScoreEl.textContent = game.score;
+  finalBestEl.textContent = game.best;
+  overlayEl.classList.add("is-visible");
+}
+
+function hideOverlay() {
+  overlayEl.classList.remove("is-visible");
+}
+
+function triggerMissFlash() {
+  flashEl.classList.add("is-active");
+  setTimeout(() => flashEl.classList.remove("is-active"), 150);
 }
 
 async function init() {
@@ -199,5 +219,6 @@ async function init() {
 }
 
 window.addEventListener("keydown", onKeyDown);
+restartBtn.addEventListener("click", restartGame);
 init();
 

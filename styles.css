@@ -57,3 +57,59 @@ canvas#game {
 .hud__message { margin-top: 6px; font-size: 18px; font-weight: 700; }
 .hud__help { margin-top: 4px; opacity: 0.9; }
 
+.flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(200, 40, 40, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.flash.is-active {
+  opacity: 1;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.overlay.is-visible {
+  display: flex;
+}
+
+.popup {
+  background: #1f1a2a;
+  border: 2px solid #5c4a7a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  padding: 20px 24px;
+  min-width: 280px;
+  text-align: center;
+  color: #f5f1ff;
+}
+
+.popup h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.popup__line {
+  margin: 6px 0;
+  font-size: 16px;
+}
+
+.popup button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: #f6c344;
+  border: none;
+  color: #1a0f0f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
