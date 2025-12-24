@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Christmas Star Dash</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.min.js"></script>
   </head>
   <body>
     <main class="game-shell">
@@ -28,6 +31,19 @@
         </div>
       </section>
       <div class="flash" id="flash"></div>
+      <div class="camera-panel">
+        <div class="camera-controls">
+          <label class="toggle">
+            <input type="checkbox" id="cameraToggle">
+            <span>Управление камерой</span>
+          </label>
+          <div class="camera-status" id="cameraStatus">📷 Камера: не активна</div>
+        </div>
+        <div class="camera-view" id="cameraView">
+          <video id="videoInput" class="camera-video" playsinline></video>
+          <canvas id="outputCanvas" class="camera-canvas"></canvas>
+        </div>
+      </div>
       <div class="overlay" id="overlay">
         <div class="popup">
           <h2>Игра окончена</h2>
